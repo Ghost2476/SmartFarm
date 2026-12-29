@@ -21,6 +21,9 @@ public class Crop {
 
     @Override
     public String toString() {
+        if (dailyNeedL <= 0) {
+            return name;               // used for the "All crops" entry
+        }
         return name + " (" + dailyNeedL + " L/day)";
     }
 }
