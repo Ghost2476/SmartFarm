@@ -21,28 +21,41 @@ public class MainMenu extends JFrame implements ActionListener {
 
         // ----- NORTH: header -----
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        header.setBackground(new Color(27, 94, 32));
-        JLabel title = new JLabel("  SmartFarm - Irrigation Manager");
+        header.setBackground(Theme.DEEP);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 3, 0, Theme.LEAF));
+        JLabel title = new JLabel("  Irrigation Manager");
         title.setForeground(Color.WHITE);
-        title.setFont(new Font("SansSerif", Font.BOLD, 20));
+        title.setFont(Theme.font(Font.BOLD, 24));
         header.add(title);
         add(header, BorderLayout.NORTH);
 
         // ----- WEST: sidebar with navigation buttons -----
-        Color sidebarColor = new Color(232, 245, 233);
+        Color sidebarColor = Theme.CREAM;
+        // The original logo, only scaled (run the app from the project folder)
+        Image logo = new ImageIcon("assets/logo.png").getImage();
+        setIconImage(logo);
         JPanel nav = new JPanel(new GridLayout(0, 1, 5, 5));
         nav.setBackground(sidebarColor);
         String[] names = { "Dashboard", "Parcels", "Irrigation",
                            "Crops", "Water tanks", "Valves" };
         for (String name : names) {
             JButton b = new JButton(name);
+            b.putClientProperty("nav", true);
+            b.setHorizontalAlignment(SwingConstants.LEFT);
+            b.setSelected(name.equals("Dashboard"));
             b.addActionListener(this);
             nav.add(b);
         }
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(sidebarColor);
-        sidebar.setPreferredSize(new Dimension(170, 0));
-        sidebar.add(nav, BorderLayout.NORTH);     // keeps the buttons at the top
+        sidebar.setBorder(BorderFactory.createEmptyBorder(12, 10, 10, 10));
+        sidebar.setPreferredSize(new Dimension(240, 0));
+        JPanel top = new JPanel(new BorderLayout(0, 12));
+        top.setBackground(sidebarColor);
+        top.add(new JLabel(new ImageIcon(
+                logo.getScaledInstance(220, 147, Image.SCALE_SMOOTH))), BorderLayout.NORTH);
+        top.add(nav, BorderLayout.CENTER);
+        sidebar.add(top, BorderLayout.NORTH);     // keeps everything at the top
         add(sidebar, BorderLayout.WEST);
 
         // ----- CENTER: the cards (one per screen) -----
@@ -88,17 +101,7 @@ public class MainMenu extends JFrame implements ActionListener {
     }
 
     public static void main(String[] args) {
-        // Nimbus look and feel: must be set BEFORE creating any window
-        try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (Exception e) {
-            // If Nimbus is unavailable, Swing keeps its default look
-        }
+        Theme.install();                  // before creating any window
         new MainMenu();
     }
 }

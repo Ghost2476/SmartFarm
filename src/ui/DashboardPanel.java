@@ -23,11 +23,11 @@ public class DashboardPanel extends JPanel implements ActionListener {
     private IrrigationEventDAO eventDAO = new IrrigationEventDAO();
     private WaterTankDAO tankDAO = new WaterTankDAO();
 
-    private static final Color GREEN = new Color(46, 125, 50);
-    private static final Color BLUE = new Color(21, 101, 192);
-    private static final Color TEAL = new Color(0, 121, 107);
-    private static final Color ORANGE = new Color(239, 108, 0);
-    private static final Color RED = new Color(198, 40, 40);
+    private static final Color GREEN = Theme.TEAL;
+    private static final Color BLUE = Theme.DEEP;
+    private static final Color TEAL = Theme.TEAL;
+    private static final Color ORANGE = Theme.WARN;
+    private static final Color RED = Theme.ALERT;
 
     private JPanel kpiRow, tankRow;
     private DataTable tblAlerts, tblRecent, tblByCrop, tblByParcel;
@@ -73,19 +73,19 @@ public class DashboardPanel extends JPanel implements ActionListener {
         refresh();
     }
 
-    // A coloured card: small title on top, big value below
-    private JPanel card(String title, String value, Color background, int fontSize) {
+    // A white card with a colored edge: small title, big value
+    private JPanel card(String title, String value, Color accent, int fontSize) {
         JPanel c = new JPanel(new BorderLayout());
-        c.setBackground(background);
+        c.setBackground(Color.WHITE);
+        c.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 5, 0, 0, accent),
+                BorderFactory.createEmptyBorder(8, 14, 8, 14)));
 
-        JLabel lblTitle = new JLabel(title, SwingConstants.CENTER);
-        lblTitle.setForeground(Color.WHITE);
+        JLabel lblValue = new JLabel(value);
+        lblValue.setForeground(accent);
+        lblValue.setFont(Theme.font(Font.BOLD, fontSize));
 
-        JLabel lblValue = new JLabel(value, SwingConstants.CENTER);
-        lblValue.setForeground(Color.WHITE);
-        lblValue.setFont(new Font("SansSerif", Font.BOLD, fontSize)); // outside the chapters
-
-        c.add(lblTitle, BorderLayout.NORTH);
+        c.add(new JLabel(title), BorderLayout.NORTH);
         c.add(lblValue, BorderLayout.CENTER);
         return c;
     }
@@ -93,7 +93,10 @@ public class DashboardPanel extends JPanel implements ActionListener {
     // A title label above a table
     private JPanel block(String title, DataTable table) {
         JPanel panel = new JPanel(new BorderLayout(0, 5));
-        panel.add(new JLabel(title), BorderLayout.NORTH);
+        JLabel heading = new JLabel(title);
+        heading.setFont(Theme.font(Font.BOLD, 14));
+        heading.setForeground(Theme.DEEP);
+        panel.add(heading, BorderLayout.NORTH);
         panel.add(table, BorderLayout.CENTER);
         return panel;
     }
@@ -131,9 +134,17 @@ public class DashboardPanel extends JPanel implements ActionListener {
                 } else if (percent < 50) {
                     color = ORANGE;
                 }
-                tankRow.add(card("Tank " + t.getCode(),
+                JPanel tank = card("Tank " + t.getCode(),
                     t.getLevelL() + " / " + t.getCapacityL() + " L  (" + percent + "%)",
-                    color, 22));
+                    color, 22);
+                JProgressBar gauge = new JProgressBar(0, 100);   // water level
+                gauge.setValue(percent);
+                gauge.setForeground(color);
+                gauge.setBackground(Theme.LINE);
+                gauge.setBorderPainted(false);
+                gauge.setPreferredSize(new Dimension(0, 12));
+                tank.add(gauge, BorderLayout.SOUTH);
+                tankRow.add(tank);
             }
 
             // ----- Tables -----

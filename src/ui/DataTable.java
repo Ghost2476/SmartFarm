@@ -21,7 +21,10 @@ public class DataTable extends JScrollPane {
         };
         table = new JTable(model);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setRowHeight(24);
+        table.setRowHeight(30);
+        table.setShowVerticalLines(false);
+        table.setFillsViewportHeight(true);
+        getViewport().setBackground(java.awt.Color.WHITE);
         table.setAutoCreateRowSorter(true);   // click a header to sort
         setViewportView(table);
     }
